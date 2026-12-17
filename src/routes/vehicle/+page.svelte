@@ -1,129 +1,96 @@
 <script lang="ts">
   import SubHeader from '$lib/components/SubHeader.svelte';
+  import { icons, iconsDark, plusCircleIcon } from '$lib/icons';
 
   let { data, form } = $props();
+  const ic = data.theme === 'dark' ? { ...icons, ...iconsDark } : icons;
 </script>
 
 <SubHeader title="Vehicle Details" />
 
-{#if data.isOwner}
-  <div class="active-note">This vehicle is active. <a class="edit-link" href="/vehicle/new?edit={data.vehicleId}">Edit</a></div>
-{:else}
-  <div class="active-note">Shared with you by {data.ownerName}.</div>
-{/if}
-
-<div class="kv">
-  {#each data.top as [k, val]}
-    <div class="kv-row"><span>{k}</span><span class="v">{val}</span></div>
-  {/each}
-  <div class="kv-sep"></div>
-  {#each data.units as [k, val]}
-    <div class="kv-row"><span>{k}</span><span class="v">{val}</span></div>
-  {/each}
-  <div class="kv-sep"></div>
-  {#each data.rest as [k, val]}
-    <div class="kv-row"><span>{k}</span><span class="v">{val}</span></div>
-  {/each}
-</div>
-
-<div class="stat-head">Purchased</div>
-<div class="kv">
-  {#each data.purchased as [k, val]}
-    <div class="kv-row"><span>{k}</span><span class="v">{val}</span></div>
-  {/each}
-</div>
-
-<div class="stat-head">Sold</div>
-<div class="kv">
-  {#each data.sold as [k, val]}
-    <div class="kv-row"><span>{k}</span><span class="v">{val}</span></div>
-  {/each}
-</div>
-
-<div class="parts-head">
-  <span>Vehicle Parts</span>
-  <a class="parts-add" href="/vehicle/parts/new" aria-label="Add vehicle part">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg>
-  </a>
-</div>
-
-{#if data.parts.length === 0}
-  <p class="parts-empty">Here you can record the specification of your vehicle parts for later reference...</p>
-  <p class="parts-empty">You've not entered any parts for this vehicle yet.</p>
-{:else}
-  <div class="parts-list">
-    {#each data.parts as p}
-      <div class="part-row">
-        <span class="part-main">
-          <span class="part-name">{p.name}</span>
-          {#if p.detail}<span class="part-detail">{p.detail}</span>{/if}
-        </span>
-        {#if data.isOwner}
-          <a class="part-edit" href="/vehicle/parts/new?edit={p.id}">Edit</a>
-        {/if}
+<div class="page">
+  <section class="card stack">
+    <div class="row">
+      <div class="section">
+        <span class="sec-icon">{@html ic.vehicleDetails}</span>
+        <h2>{data.vehicleName}</h2>
       </div>
-    {/each}
-  </div>
-{/if}
+      {#if data.isOwner}
+        <a class="btn" href="/vehicle/new?edit={data.vehicleId}">Edit</a>
+      {/if}
+    </div>
+    <div>
+      {#if data.isOwner}
+        <span class="pill good">This vehicle is active</span>
+      {:else}
+        <span class="pill">Shared with you by {data.ownerName}</span>
+      {/if}
+    </div>
+    <div class="list">
+      {#each [...data.top, ...data.units, ...data.rest] as [k, val]}
+        <div class="kv"><span>{k}</span><b>{val}</b></div>
+      {/each}
+    </div>
+  </section>
 
-{#if data.isOwner}
-  <form method="POST" action="?/deleteVehicle" class="delete-form" onsubmit={(e) => { if (!confirm('Delete this vehicle and ALL its records and parts? This cannot be undone.')) e.preventDefault(); }}>
-    <button type="submit" class="delete-btn">Delete Vehicle</button>
-  </form>
-{/if}
+  <section class="card stack">
+    <div class="section">
+      <span class="sec-icon">{@html ic.purchased}</span>
+      <h2>Purchased</h2>
+    </div>
+    <div class="list">
+      {#each data.purchased as [k, val]}
+        <div class="kv"><span>{k}</span><b>{val}</b></div>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card stack">
+    <div class="section">
+      <span class="sec-icon">{@html ic.sold}</span>
+      <h2>Sold</h2>
+    </div>
+    <div class="list">
+      {#each data.sold as [k, val]}
+        <div class="kv"><span>{k}</span><b>{val}</b></div>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card stack">
+    <div class="row">
+      <h2>Vehicle Parts</h2>
+      <a class="add-btn" href="/vehicle/parts/new" aria-label="Add vehicle part">{@html plusCircleIcon}</a>
+    </div>
+    {#if data.parts.length === 0}
+      <p class="hint">Here you can record the specification of your vehicle parts for later reference...</p>
+      <p class="hint">You've not entered any parts for this vehicle yet.</p>
+    {:else}
+      <div class="list">
+        {#each data.parts as p}
+          <div class="cell">
+            <span class="grow">
+              <b>{p.name}</b>
+              {#if p.detail}<small>{p.detail}</small>{/if}
+            </span>
+            {#if data.isOwner}
+              <a class="btn" href="/vehicle/parts/new?edit={p.id}">Edit</a>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    {/if}
+  </section>
+
+  {#if data.isOwner}
+    <form method="POST" action="?/deleteVehicle" onsubmit={(e) => { if (!confirm('Delete this vehicle and ALL its records and parts? This cannot be undone.')) e.preventDefault(); }}>
+      <button type="submit" class="btn danger delete-btn">Delete Vehicle</button>
+    </form>
+  {/if}
+</div>
 
 <style>
-  .parts-head {
-    position: relative;
-    text-align: center;
-    font-weight: 700;
-    font-size: 17px;
-    color: #444;
-    padding: 10px 0 8px;
-    border-bottom: 1px solid var(--line);
-  }
-  .parts-add {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--teal);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    text-decoration: none;
-  }
-  .parts-add svg { width: 15px; height: 15px; display: block; }
-  .parts-empty {
-    text-align: center;
-    color: #999;
-    font-size: 16px;
-    line-height: 1.45;
-    margin: 26px 34px 0;
-  }
-  .parts-list { padding: 4px 16px 10px; }
-  .part-row { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  .part-edit {
-    flex: 0 0 auto;
-    color: var(--teal-dark);
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    border: 1px solid var(--teal);
-    border-radius: 4px;
-    padding: 4px 14px;
-    margin-top: 2px;
-  }
-  .part-main { min-width: 0; overflow-wrap: anywhere; }
-  .part-name { display: block; font-size: 16.5px; font-weight: 700; }
-  .part-detail { display: block; color: #999; font-size: 14.5px; margin-top: 1px; }
-  .edit-link { color: var(--teal-dark); margin-left: 6px; }
-  .delete-form { padding: 22px 16px 30px; text-align: center; }
-  .delete-btn { background: none; border: 0; color: #c62828; font-size: 15.5px; cursor: pointer; font-family: inherit; }
-
-  /* Dark theme */
-  :global(.phone[data-theme="dark"]) .parts-head { color: #c9ccd1; }
+  .add-btn { width: 40px; height: 40px; color: var(--teal-dark); display: grid; place-items: center; }
+  .add-btn svg { width: 34px; height: 34px; }
+  .delete-btn { width: 100%; }
 </style>

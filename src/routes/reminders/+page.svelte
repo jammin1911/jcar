@@ -5,7 +5,7 @@
 
   let { data } = $props();
 
-  const plusIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+  const plusIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
 
   const idx = data.vehicles.findIndex((v) => v.id === data.vehicle.id);
   const prevVehicle = data.vehicles.length > 1 ? data.vehicles[(idx - 1 + data.vehicles.length) % data.vehicles.length] : null;
@@ -79,96 +79,74 @@
 
 <SubHeader title="Reminders" actionHref="/reminders/edit" actionIcon={plusIcon} actionLabel="Add a reminder" />
 
-<div class="veh-strip">
-  {#if prevVehicle}
-    <form method="POST" action="?/select" class="veh-arrow-form">
-      <input type="hidden" name="vehicleId" value={prevVehicle.id} />
-      <button type="submit" class="veh-arrow" aria-label="Previous vehicle: {prevVehicle.name}">&#8249;</button>
-    </form>
-  {:else}
-    <span class="veh-arrow-spacer"></span>
-  {/if}
-  <span class="veh-name">{data.vehicle.name}</span>
-  {#if nextVehicle}
-    <form method="POST" action="?/select" class="veh-arrow-form">
-      <input type="hidden" name="vehicleId" value={nextVehicle.id} />
-      <button type="submit" class="veh-arrow" aria-label="Next vehicle: {nextVehicle.name}">&#8250;</button>
-    </form>
-  {:else}
-    <span class="veh-arrow-spacer"></span>
-  {/if}
-</div>
-
-{#if data.aiAvailable}
-  <a class="ai-btn" href="/reminders/ai">Auto Fill with AI</a>
-{/if}
-
-{#if data.reminders.length === 0}
-  <div class="empty">
-    <p class="empty-title">No reminders for this vehicle yet.</p>
-    <p class="empty-text">Add one with the + button, or let AI Auto Fill suggest the factory service schedule for this vehicle.</p>
+<div class="page">
+  <div class="row veh-strip">
+    {#if prevVehicle}
+      <form method="POST" action="?/select">
+        <input type="hidden" name="vehicleId" value={prevVehicle.id} />
+        <button type="submit" class="veh-arrow" aria-label="Previous vehicle: {prevVehicle.name}">&#8249;</button>
+      </form>
+    {:else}
+      <span class="veh-arrow-spacer"></span>
+    {/if}
+    <b class="veh-name">{data.vehicle.name}</b>
+    {#if nextVehicle}
+      <form method="POST" action="?/select">
+        <input type="hidden" name="vehicleId" value={nextVehicle.id} />
+        <button type="submit" class="veh-arrow" aria-label="Next vehicle: {nextVehicle.name}">&#8250;</button>
+      </form>
+    {:else}
+      <span class="veh-arrow-spacer"></span>
+    {/if}
   </div>
-{:else}
-  <div class="rem-list">
+
+  {#if data.aiAvailable}
+    <a class="btn" href="/reminders/ai">Auto Fill with AI</a>
+  {/if}
+
+  {#if data.reminders.length === 0}
+    <section class="card stack center">
+      <p class="empty-title">No reminders for this vehicle yet.</p>
+      <p class="hint">Add one with the + button, or let AI Auto Fill suggest the factory service schedule for this vehicle.</p>
+    </section>
+  {:else}
     {#each data.reminders as r}
       {@const dl = distLine(r)}
       {@const tl = dateLine(r)}
       {@const rl = repeatLine(r)}
-      <a class="rem-row {r.state}" href="/reminders/edit?edit={r.id}">
-        <span class="rem-title">{r.title}</span>
-        {#if dl}<span class="rem-line due">{dl}</span>{/if}
-        {#if tl}<span class="rem-line due">{tl}</span>{/if}
-        {#if rl}<span class="rem-line repeat">{rl}</span>{/if}
-        {#if r.notes}<span class="rem-line notes">{r.notes}</span>{/if}
+      <a class="card stack rem-card {r.state}" href="/reminders/edit?edit={r.id}">
+        <div class="row">
+          <b class="rem-title">{r.title}</b>
+          <span class="chev" aria-hidden="true">›</span>
+        </div>
+        {#if dl || tl}
+          <span class="due-lines">
+            {#if dl}<span class="block">{dl}</span>{/if}
+            {#if tl}<span class="block">{tl}</span>{/if}
+          </span>
+        {/if}
+        {#if rl}<small>{rl}</small>{/if}
+        {#if r.notes}<small>{r.notes}</small>{/if}
       </a>
     {/each}
-  </div>
-{/if}
+  {/if}
+</div>
 
 <style>
-  .veh-strip {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 10px 8px 2px;
-  }
-  .veh-name { font-size: 17px; font-weight: 700; color: #333; text-align: center; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-  .veh-arrow-form { margin: 0; }
+  .veh-name { font-size: 17px; text-align: center; flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .veh-arrow {
-    background: none; border: 0; font-size: 30px; line-height: 1; color: var(--teal-dark);
-    cursor: pointer; padding: 2px 12px; font-family: inherit;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 50%;
+    width: 44px; height: 44px; font-size: 26px; line-height: 1; color: var(--teal-dark);
+    cursor: pointer; font-family: inherit; box-shadow: var(--shadow);
   }
   .veh-arrow-spacer { width: 44px; }
-  .ai-btn {
-    display: block; margin: 12px 16px 0; padding: 12px 16px; text-align: center;
-    border: 1.5px solid var(--teal); border-radius: 6px; color: var(--teal-dark);
-    font-size: 16px; font-weight: 700; text-decoration: none; background: #fff;
-  }
-  .empty { text-align: center; margin: 44px 30px 0; }
-  .empty-title { font-size: 17px; font-weight: 700; color: #333; margin: 0 0 10px; }
-  .empty-text { color: #666; font-size: 15px; line-height: 1.5; margin: 0; }
-  .rem-list { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 20px; }
-  .rem-row {
-    display: block; text-decoration: none; color: #333;
-    background: #fff; border: 1px solid var(--line); border-left: 5px solid #cfd8dc;
-    border-radius: 8px; padding: 12px 14px;
-  }
-  .rem-row.overdue { background: #fdecec; border-left-color: #d32f2f; }
-  .rem-row.soon { background: #fff6e0; border-left-color: #ef9a1a; }
-  .rem-title { display: block; font-size: 17px; font-weight: 700; margin-bottom: 2px; overflow-wrap: anywhere; }
-  .rem-line { display: block; font-size: 14.5px; line-height: 1.45; color: #555; }
-  .rem-row.overdue .rem-line.due { color: #c62828; font-weight: 600; }
-  .rem-row.soon .rem-line.due { color: #9a6a00; font-weight: 600; }
-  .rem-line.repeat { color: #777; }
-  .rem-line.notes { color: #777; overflow-wrap: anywhere; }
-
-  /* Dark theme */
-  :global(.phone[data-theme="dark"]) .veh-name { color: var(--ink); }
-  :global(.phone[data-theme="dark"]) .ai-btn { background: #1d2025; }
-  :global(.phone[data-theme="dark"]) .empty-title { color: var(--ink); }
-  :global(.phone[data-theme="dark"]) .empty-text { color: #a6abb3; }
-  :global(.phone[data-theme="dark"]) .rem-row { background: #1d2025; color: var(--ink); border-color: #26292f; border-left-color: #455a64; }
-  :global(.phone[data-theme="dark"]) .rem-row.overdue { background: #3a2326; border-left-color: #ef5350; }
-  :global(.phone[data-theme="dark"]) .rem-row.soon { background: #38331d; border-left-color: #f0a51e; }
-  :global(.phone[data-theme="dark"]) .rem-line { color: #a6abb3; }
-  :global(.phone[data-theme="dark"]) .rem-row.overdue .rem-line.due { color: #f2a0a0; }
-  :global(.phone[data-theme="dark"]) .rem-row.soon .rem-line.due { color: #ecc26a; }
+  .empty-title { font-size: 17px; font-weight: 700; }
+  .rem-card { text-decoration: none; color: inherit; gap: 6px; }
+  .rem-title { font-size: 17px; overflow-wrap: anywhere; }
+  .chev { color: var(--grey); font-size: 22px; flex: none; }
+  .due-lines { font-size: 15px; line-height: 1.45; }
+  .rem-card.overdue { background: var(--hot); border-left: 5px solid var(--late); }
+  .rem-card.overdue .due-lines { color: var(--late); font-weight: 600; }
+  .rem-card.soon { background: var(--warm); border-left: 5px solid var(--warn); }
+  .rem-card.soon .due-lines { color: var(--warn); font-weight: 600; }
 </style>

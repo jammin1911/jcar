@@ -15,16 +15,17 @@
 
 <SubHeader title="New Location" save formId="location-form" backHref={data.backHref} />
 
-<form id="location-form" class="record-form" method="POST">
-  {#each rows as r}
-    <div class="form-row">
-      <label for={r.id}>{r.label}</label>
-      <div class="field"><input id={r.id} name={r.id} type="text" /></div>
-    </div>
-  {/each}
-
-  <div class="form-row notes-row">
-    <label for="notes">Notes</label>
-    <div class="field"><textarea id="notes" name="notes" rows="3" placeholder="----------"></textarea></div>
-  </div>
-</form>
+<div class="page">
+  <form id="location-form" class="stack" method="POST">
+    <section class="card stack">
+      {#each rows as r}
+        <label>{r.label}
+          <input id={r.id} name={r.id} type="text" />
+        </label>
+      {/each}
+      <label>Notes
+        <textarea id="notes" name="notes" rows="3" placeholder="Add a note…"></textarea>
+      </label>
+    </section>
+  </form>
+</div>

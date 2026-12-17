@@ -970,3 +970,14 @@ button:disabled { opacity: 0.48; cursor: default; }
 .page a.picker { display: flex; }
 .photos .attach, .photos .thumb { box-sizing: border-box; }
 .photos .help { margin-left: 16px; }
+
+/* key value rows inside cards */
+.page .kv {
+  display: flex; align-items: baseline; justify-content: space-between;
+  min-height: 48px; padding: 12px 0; font-size: 15px; gap: 12px;
+}
+.page .kv b { text-align: right; max-width: 63%; }
+.list > .kv:first-child { padding-top: 3px; }
+.list > .kv:last-child { padding-bottom: 3px; }
+.section .sec-icon { flex: 0 0 auto; width: 36px; height: 36px; }
+.section .sec-icon svg { width: 36px; height: 36px; }

@@ -1,53 +1,58 @@
 <script lang="ts">
   import SubHeader from '$lib/components/SubHeader.svelte';
+  import { icons, iconsDark } from '$lib/icons';
 
   let { data } = $props();
+  const ic = data.theme === 'dark' ? { ...icons, ...iconsDark } : icons;
+  const overallRows = data.groups.flat();
+  const totalRow = overallRows[0];
+  const restRows = overallRows.slice(1);
 </script>
 
 <SubHeader title="Statistics" />
 
-<div class="stat-head">Overall ({data.overallCount})</div>
+<div class="page">
+  <section class="card stack">
+    <div class="section">
+      <span class="sec-icon">{@html ic.statistics}</span>
+      <h2>Overall ({data.overallCount})</h2>
+    </div>
+    {#if totalRow}
+      <div>
+        <small>{totalRow[0]}</small>
+        <b class="num">{totalRow[1]}</b>
+      </div>
+    {/if}
+    <div class="list">
+      {#each restRows as [k, v]}
+        <div class="kv"><span>{k}</span><b>{v}</b></div>
+      {/each}
+    </div>
+  </section>
 
-<div class="kv">
-  {#each data.groups as g, gi}
-    {#if gi > 0}<div class="kv-sep"></div>{/if}
-    {#each g as [k, v]}
-      <div class="kv-row"><span>{k}</span><span class="v">{v}</span></div>
-    {/each}
-  {/each}
+  <section class="card stack">
+    <div class="section">
+      <span class="sec-icon">{@html ic.fuel}</span>
+      <h2>Fuel-Ups ({data.fuelCount})</h2>
+    </div>
+    <div class="pair">
+      {#each data.fuelUps as [k1, v1, k2, v2]}
+        <div class="metric"><small>{k1}</small><b>{v1}</b></div>
+        <div class="metric"><small>{k2}</small><b>{v2}</b></div>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card stack">
+    <div class="section">
+      <span class="sec-icon">{@html ic.service}</span>
+      <h2>Services &amp; Expenses ({data.seCount})</h2>
+    </div>
+    <div class="pair">
+      {#each data.servicesExpenses as [k1, v1, k2, v2]}
+        <div class="metric"><small>{k1}</small><b>{v1}</b></div>
+        {#if k2}<div class="metric"><small>{k2}</small><b>{v2}</b></div>{/if}
+      {/each}
+    </div>
+  </section>
 </div>
-
-<div class="stat-head">Fuel-Ups ({data.fuelCount})</div>
-
-<div class="stat-grid">
-  {#each data.fuelUps as [k1, v1, k2, v2]}
-    <div class="stat-cell"><span>{k1}</span><b>{v1}</b></div>
-    <div class="stat-cell"><span>{k2}</span><b>{v2}</b></div>
-  {/each}
-</div>
-
-<div class="stat-head">Services &amp; Expenses ({data.seCount})</div>
-
-<div class="stat-grid">
-  {#each data.servicesExpenses as [k1, v1, k2, v2]}
-    <div class="stat-cell"><span>{k1}</span><b>{v1}</b></div>
-    <div class="stat-cell"><span>{k2}</span><b>{v2}</b></div>
-  {/each}
-</div>
-
-<style>
-  .stat-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 2px 16px 8px;
-    row-gap: 13px;
-  }
-  .stat-cell {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    font-size: 15.5px;
-    min-width: 0;
-  }
-  .stat-cell b { font-size: 16.5px; }
-</style>
