@@ -105,7 +105,7 @@
     { label: 'Note', href: '/notes/new', icon: ic.note, plus: true },
     { label: 'Browse Recs', href: '/browse', icon: ic.browse, plus: false },
     { label: 'Statistics', href: '/statistics', icon: ic.statistics, plus: false },
-    { label: 'Charts', href: '/charts', icon: ic.charts, plus: false },
+    { label: 'Reporting', href: '/reporting', icon: ic.reporting, plus: false },
     { label: 'Vehicle Details', href: '/vehicle', icon: ic.vehicleDetails, plus: false },
     { label: 'Predictions', href: '/predictions', icon: ic.predictions, plus: false },
     { label: 'Settings', href: '/settings', icon: ic.settings, plus: false },

@@ -41,6 +41,10 @@ export interface FuelSegment {
   endId: number;
   vol: number;
   dist: number;
+  /** refill cost over the segment, partials plus the closing fill */
+  cost: number;
+  /** when the closing fill happened */
+  endDatetime: string;
 }
 
 interface FuelComputation {
@@ -52,7 +56,7 @@ interface FuelComputation {
 }
 
 /**
- * Fuel economy from full fill-ups. Economy can only be measured
+ * Fuel economy the way aCar does it. Economy can only be measured
  * between full fill-ups, because that is the only time fuel added
  * equals fuel burned. So fills form segments that start at a full
  * fill (the baseline, its own volume does not count).
@@ -77,6 +81,7 @@ function computeFuel(all: RecordRow[]): FuelComputation {
 
   let baseline = -1;
   let segVol = 0;
+  let segCost = 0;
   fuels.forEach((r, i) => {
     if (baseline < 0) {
       if (!r.partial && r.odometer != null) baseline = i;
@@ -85,10 +90,12 @@ function computeFuel(all: RecordRow[]): FuelComputation {
     const base = fuels[baseline];
     if (r.odometer == null || base.odometer == null) return;
     segVol += r.volume ?? 0;
+    segCost += r.totalCost ?? 0;
     const dist = r.odometer - base.odometer;
     if (r.missed) {
       baseline = i;
       segVol = 0;
+      segCost = 0;
       return;
     }
     if (r.partial) return;
@@ -96,10 +103,11 @@ function computeFuel(all: RecordRow[]): FuelComputation {
       per100s[i] = (segVol / dist) * 100;
       segVolumeTotal += segVol;
       segDistanceTotal += dist;
-      segments.push({ endId: r.id, vol: segVol, dist });
+      segments.push({ endId: r.id, vol: segVol, dist, cost: segCost, endDatetime: r.datetime });
     }
     baseline = i;
     segVol = 0;
+    segCost = 0;
   });
 
   const calcs = fuels.map((r, i) => {
@@ -170,7 +178,8 @@ export function summarize(all: RecordRow[]): Summary {
     lastDate,
     spanDays,
     // Overall economy over valid segments only. Partials accumulate
-    // into their segment and missed segments are left out entirely.
+    // into their segment and missed segments are left out entirely,
+    // same as aCar.
     overallPer100: segDistance > 0 && segVolume > 0 ? (segVolume / segDistance) * 100 : null,
     lastOdometer: odos.length ? Math.max(...odos) : null
   };
