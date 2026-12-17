@@ -7,6 +7,9 @@
   title={data.editing ? "Edit Service Record" : "New Service Record"}
   kind="service"
   vehicleName={data.vehicleName}
+  distUnit={data.distUnit}
+  volUnit={data.volUnit}
+  theme={data.theme}
   costTracking={data.costTracking}
   prevOdometer={data.prevOdometer}
   defaultDateTime={data.defaultDateTime}

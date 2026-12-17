@@ -7,6 +7,9 @@
   title={data.editing ? "Edit Fuel-Up Record" : "New Fuel-Up Record"}
   kind="fuel"
   vehicleName={data.vehicleName}
+  distUnit={data.distUnit}
+  volUnit={data.volUnit}
+  theme={data.theme}
   costTracking={data.costTracking}
   prevOdometer={data.prevOdometer}
   defaultDateTime={data.defaultDateTime}

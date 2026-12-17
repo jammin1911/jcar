@@ -183,7 +183,8 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
     rows: rows.map(({ t: _t, costNum: _c, vehicleId: _v, userId: _u, ...r }) => r),
     summary: {
       total: fmtMoney(totalCost, 0),
-      avgEff: overallPer100 != null ? `${Math.round(effValue(overallPer100, settings))}${effUnitLabel(settings)}` : '-',
+      avgEff: overallPer100 != null ? `${Math.round(effValue(overallPer100, settings))}` : '-',
+      avgEffLabel: effUnitLabel(settings) === 'MPG' ? 'MPG' : 'L/100 km',
       count: rows.length
     },
     filtered: filter.active,

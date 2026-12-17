@@ -1,7 +1,7 @@
 <script lang="ts">
   import SubHeader from '$lib/components/SubHeader.svelte';
   import { page } from '$app/state';
-  import { plusCircleIcon, pinIcon } from '$lib/icons';
+  import { plusCircleIcon, pinIcon, icons, iconsDark } from '$lib/icons';
   import { groupOdometerInput } from '$lib/odometer';
 
   interface FormValues {
@@ -38,9 +38,14 @@
     costTracking?: boolean;
     /** who entered the record being edited, shown read-only when set */
     recordedBy?: string;
+    /** unit labels for the field suffixes */
+    distUnit?: string;
+    volUnit?: string;
+    theme?: string;
   }
-  let { title, kind, vehicleName, prevOdometer, defaultDateTime, locationId = null, locationLabel = '', error, info, aiHref, values = null, recordId = null, photos = [], costTracking = false, recordedBy = '' }: Props = $props();
+  let { title, kind, vehicleName, prevOdometer, defaultDateTime, locationId = null, locationLabel = '', error, info, aiHref, values = null, recordId = null, photos = [], costTracking = false, recordedBy = '', distUnit = 'km', volUnit = 'L', theme = 'light' }: Props = $props();
 
+  const kindIcon = (theme === 'dark' ? { ...icons, ...iconsDark } : icons)[kind === 'fuel' ? 'fuel' : kind];
   const notesLabel = kind === 'service' ? 'Service Notes' : kind === 'expense' ? 'Expense Notes' : '';
   const pickerFrom = recordId ? `${page.url.pathname}?edit=${recordId}` : page.url.pathname;
 
@@ -163,152 +168,157 @@
 
 <SubHeader {title} save formId="record-form" secondaryHref={aiHref} secondaryLabel="AI" />
 
-{#if error}
-  <p class="form-banner-error">{error}</p>
-{/if}
-{#if info}
-  <p class="form-banner-info">{info}</p>
-{/if}
-
-<form id="record-form" class="record-form" method="POST" enctype="multipart/form-data">
-  {#if !costTracking}
-    <div class="form-row">
-      <label for="odo">Odometer</label>
-      <div class="field"><input id="odo" name="odometer" type="text" inputmode="decimal" placeholder="----------" value={values?.odometer ?? ''} oninput={groupOdometerInput} /></div>
-    </div>
-
-    <div class="form-row prev-row">
-      <label>Previous Odometer:</label>
-      <div class="field"><div class="readonly-line"><b>{prevOdometer}</b></div></div>
-    </div>
+<div class="page">
+  {#if error}
+    <p class="card late">{error}</p>
+  {/if}
+  {#if info}
+    <p class="card form-banner-info">{info}</p>
   {/if}
 
-  {#if kind === 'fuel'}
-    <div class="form-row">
-      <label for="price">Price</label>
-      <div class="field"><input id="price" name="price" type="number" step="any" inputmode="decimal" placeholder="----------" value={price} oninput={(e) => onFuelInput('price', e)} /></div>
-    </div>
-    <div class="form-row">
-      <label for="vol">Volume</label>
-      <div class="field"><input id="vol" name="volume" type="number" step="any" inputmode="decimal" placeholder="----------" value={volume} oninput={(e) => onFuelInput('volume', e)} /></div>
-    </div>
-    <div class="form-row">
-      <label for="cost">Total Cost</label>
-      <div class="field"><input id="cost" name="totalCost" type="number" step="any" inputmode="decimal" placeholder="----------" value={totalCost} oninput={(e) => onFuelInput('total', e)} /></div>
-    </div>
-    {#if !costTracking}
-      <div class="check-row">
-        <label for="partial">Partial Fuel-Up?</label>
-        <input id="partial" name="partial" type="checkbox" checked={values?.partial ?? false} />
+  <form id="record-form" class="stack" method="POST" enctype="multipart/form-data">
+    <section class="card stack">
+      <div class="section">
+        <span class="kind-icon">{@html kindIcon}</span>
+        <div class="vehicle"><small>Vehicle</small>{vehicleName}</div>
       </div>
-      <div class="check-row">
-        <label for="missed">Missed Fuel-Ups?</label>
-        <input id="missed" name="missed" type="checkbox" checked={values?.missed ?? false} />
-      </div>
+
+      {#if recordedBy}
+        <p class="prev">Recorded by <b>{recordedBy}</b></p>
+      {/if}
+
+      {#if !costTracking}
+        <div>
+          <label>Odometer
+            <span class="field">
+              <input id="odo" name="odometer" type="text" inputmode="decimal" placeholder="0" value={values?.odometer ?? ''} oninput={groupOdometerInput} />
+              <span class="suffix">{distUnit}</span>
+            </span>
+          </label>
+          <div class="prev">Previous odometer &nbsp;<b>{prevOdometer} {distUnit}</b></div>
+        </div>
+      {/if}
+
+      {#if kind === 'fuel'}
+        <div class="pair">
+          <label>Price
+            <span class="field">
+              <i>$</i>
+              <input id="price" name="price" type="number" step="any" inputmode="decimal" placeholder="0.000" value={price} oninput={(e) => onFuelInput('price', e)} />
+              <span class="suffix">/{volUnit}</span>
+            </span>
+          </label>
+          <label>Volume
+            <span class="field">
+              <input id="vol" name="volume" type="number" step="any" inputmode="decimal" placeholder="0.00" value={volume} oninput={(e) => onFuelInput('volume', e)} />
+              <span class="suffix">{volUnit}</span>
+            </span>
+          </label>
+        </div>
+        <label class="total">Total Cost
+          <span class="field">
+            <i>$</i>
+            <input id="cost" name="totalCost" type="number" step="any" inputmode="decimal" placeholder="0.00" value={totalCost} oninput={(e) => onFuelInput('total', e)} />
+          </span>
+        </label>
+      {:else}
+        <label>Total Cost
+          <span class="field">
+            <i>$</i>
+            <input id="cost" name="totalCost" type="number" step="any" inputmode="decimal" placeholder="0.00" value={values?.totalCost ?? ''} />
+          </span>
+        </label>
+        <label>Date/Time
+          <input id="dt" name="datetime" type="datetime-local" value={values?.datetime ?? defaultDateTime} />
+        </label>
+      {/if}
+    </section>
+
+    {#if kind === 'fuel'}
+      <section class="card stack">
+        {#if !costTracking}
+          <div>
+            <label class="toggle">Partial Fuel-Up?
+              <input id="partial" name="partial" type="checkbox" checked={values?.partial ?? false} />
+            </label>
+            <label class="toggle">Missed Fuel-Ups?
+              <input id="missed" name="missed" type="checkbox" checked={values?.missed ?? false} />
+            </label>
+          </div>
+        {/if}
+        <label>Date/Time
+          <input id="dt" name="datetime" type="datetime-local" value={values?.datetime ?? defaultDateTime} />
+        </label>
+      </section>
+    {:else}
+      <section class="card stack">
+        <label>{notesLabel}
+          <textarea id="notes" name="notes" rows="4" placeholder="Add a note…" use:autoGrow>{values?.notes ?? ''}</textarea>
+        </label>
+      </section>
     {/if}
-  {:else}
-    <div class="form-row">
-      <label for="cost">Total Cost</label>
-      <div class="field"><input id="cost" name="totalCost" type="number" step="any" inputmode="decimal" placeholder="----------" value={values?.totalCost ?? ''} /></div>
-    </div>
-  {/if}
 
-  <div class="form-row">
-    <label>Vehicle</label>
-    <div class="field"><div class="readonly-line"><b>{vehicleName}</b></div></div>
-  </div>
+    <section class="card stack">
+      <h2>Photos</h2>
+      <div class="photos">
+        {#each photos as p}
+          <div class="thumb">
+            <a href="/photos/{p.id}" target="_blank" rel="noopener">
+              <img src="/photos/{p.id}" alt="Record photo" loading="lazy" />
+            </a>
+            <form
+              method="POST"
+              action="/photos/{p.id}/delete?back={encodeURIComponent(pickerFrom)}"
+              onsubmit={(e) => {
+                if (!confirm('Delete this photo?')) e.preventDefault();
+              }}
+            >
+              <button type="submit" aria-label="Delete photo">✕</button>
+            </form>
+          </div>
+        {/each}
+        {#each pending as p, i}
+          <div class="thumb">
+            <img src={p.url} alt={p.file.name} />
+            <button type="button" onclick={() => removePending(i)} aria-label="Remove photo">✕</button>
+          </div>
+        {/each}
+        {#if photos.length + pending.length < MAX_PHOTOS}
+          <label class="attach" aria-label="Add photo">
+            {@html plusCircleIcon}
+            <input bind:this={photoInput} type="file" name="photos" accept="image/*" multiple hidden onchange={onPickPhotos} />
+          </label>
+        {/if}
+        <p class="help">Up to 10 photos per record. Photos are resized and compressed automatically when saved.</p>
+      </div>
+    </section>
 
-  {#if recordedBy}
-    <div class="form-row">
-      <label>Recorded by</label>
-      <div class="field"><div class="readonly-line">{recordedBy}</div></div>
-    </div>
-  {/if}
-
-  <div class="form-row">
-    <label for="dt">Date/Time</label>
-    <div class="field"><input id="dt" name="datetime" type="datetime-local" value={values?.datetime ?? defaultDateTime} /></div>
-  </div>
-
-  {#if kind !== 'fuel'}
-    <div class="notes-block">
-      <label for="notes">{notesLabel}</label>
-      <textarea id="notes" name="notes" rows="4" placeholder="----------" use:autoGrow>{values?.notes ?? ''}</textarea>
-    </div>
-  {/if}
-
-  <div class="form-section">Photos</div>
-  <div class="attach-row">
-    {#each photos as p}
-      <div class="photo-thumb">
-        <a href="/photos/{p.id}" target="_blank" rel="noopener">
-          <img src="/photos/{p.id}" alt="Record photo" loading="lazy" />
+    {#if kind !== 'fuel'}
+      <section class="card stack">
+        <span class="label">Location</span>
+        <a class="picker" href="/locations?from={pickerFrom}">
+          {@html pinIcon}<span>{locationId ? locationLabel : 'Select a location...'}</span>
         </a>
-        <form
-          method="POST"
-          action="/photos/{p.id}/delete?back={encodeURIComponent(pickerFrom)}"
-          class="badge-form"
-          onsubmit={(e) => {
-            if (!confirm('Delete this photo?')) e.preventDefault();
-          }}
-        >
-          <button type="submit" class="thumb-del" aria-label="Delete photo">✕</button>
-        </form>
-      </div>
-    {/each}
-    {#each pending as p, i}
-      <div class="photo-thumb">
-        <img src={p.url} alt={p.file.name} />
-        <button type="button" class="thumb-del badge-btn" onclick={() => removePending(i)} aria-label="Remove photo">✕</button>
-      </div>
-    {/each}
-    {#if photos.length + pending.length < MAX_PHOTOS}
-      <label class="attach-square" aria-label="Add photo">
-        {@html plusCircleIcon}
-        <input bind:this={photoInput} type="file" name="photos" accept="image/*" multiple hidden onchange={onPickPhotos} />
-      </label>
+        <input type="hidden" name="locationId" value={locationId ?? ''} />
+      </section>
     {/if}
-  </div>
-  <p class="photo-hint">Up to 10 photos per record. Photos are resized and compressed automatically when saved.</p>
-
-  {#if kind !== 'fuel'}
-    <div class="form-section">Location:</div>
-    <a class="location-row" href="/locations?from={pickerFrom}">
-      {@html pinIcon}<span>{locationId ? locationLabel : 'Select a location...'}</span>
-    </a>
-    <input type="hidden" name="locationId" value={locationId ?? ''} />
-  {/if}
-</form>
-
-{#if recordId}
-  <form
-    method="POST"
-    action="/records/{recordId}/delete"
-    class="delete-record-form"
-    onsubmit={(e) => {
-      if (!confirm('Delete this record? This cannot be undone.')) e.preventDefault();
-    }}
-  >
-    <button type="submit" class="delete-record-btn">Delete Record</button>
   </form>
-{/if}
+
+  {#if recordId}
+    <form
+      method="POST"
+      action="/records/{recordId}/delete"
+      onsubmit={(e) => {
+        if (!confirm('Delete this record? This cannot be undone.')) e.preventDefault();
+      }}
+    >
+      <button type="submit" class="btn danger delete-btn">Delete Record</button>
+    </form>
+  {/if}
+</div>
 
 <style>
-  .photo-hint { color: #999; font-size: 13.5px; text-align: center; margin: 6px 16px 0; }
-  .delete-record-form { padding: 22px 16px 30px; }
-  .delete-record-btn {
-    width: 100%;
-    padding: 12px;
-    background: #fff;
-    color: #c62828;
-    border: 1.5px solid #c62828;
-    border-radius: 4px;
-    font-size: 16.5px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-  }
-
-  /* Dark theme */
-  :global(.phone[data-theme="dark"]) .delete-record-btn { background: #1d2025; }
+  .kind-icon { flex: 0 0 auto; width: 42px; height: 42px; }
+  .kind-icon svg { width: 42px; height: 42px; }
+  .delete-btn { width: 100%; }
 </style>

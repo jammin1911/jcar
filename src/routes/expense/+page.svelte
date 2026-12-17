@@ -7,6 +7,9 @@
   title={data.editing ? "Edit Expense Record" : "New Expense Record"}
   kind="expense"
   vehicleName={data.vehicleName}
+  distUnit={data.distUnit}
+  volUnit={data.volUnit}
+  theme={data.theme}
   costTracking={data.costTracking}
   prevOdometer={data.prevOdometer}
   defaultDateTime={data.defaultDateTime}

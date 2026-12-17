@@ -205,63 +205,68 @@
 
 <SubHeader title="AI Auto Fill" backHref="/fuel-up" />
 
-<div class="ai-wrap">
-  <p class="ai-intro">
-    Attach a photo of your fuel <b>receipt</b> or the <b>pump</b> display and AI Auto
-    Fill will attempt read it and fill in the Fuel-Up form for <b>{data.vehicleName}</b>.
-    You review and save the record yourself - nothing is saved automatically. This
-    feature <b>may</b> or <b>may not</b> stay free forever.
-  </p>
-  <p class="ai-tips">
-    For the best results: take a clear, close-up photo, straight-on in good light
-    with no glare. The <b>Volume</b> and <b>Total Cost</b> matter most - make sure
-    both are fully visible.
-  </p>
+<div class="page">
+  <section class="card stack">
+    <p class="ai-intro">
+      Attach a photo of your fuel <b>receipt</b> or the <b>pump</b> display and AI Auto
+      Fill will attempt read it and fill in the Fuel-Up form for <b>{data.vehicleName}</b>.
+      You review and save the record yourself - nothing is saved automatically. This
+      feature <b>may</b> or <b>may not</b> stay free forever.
+    </p>
+    <p class="hint">
+      For the best results: take a clear, close-up photo, straight-on in good light
+      with no glare. The <b>Volume</b> and <b>Total Cost</b> matter most - make sure
+      both are fully visible.
+    </p>
+  </section>
 
   {#if form?.error}
-    <p class="form-banner-error">{form.error}</p>
+    <p class="card late">{form.error}</p>
   {/if}
   {#if stageError}
-    <p class="form-banner-error">{stageError}</p>
+    <p class="card late">{stageError}</p>
   {/if}
 
   {#if data.planBlocked}
-    <div class="plan-note">
+    <section class="card stack">
       <p><b>AI Auto Fill is a Paid plan feature.</b></p>
-      <p>
+      <p class="hint">
         Your account is on the Free plan, so AI reading is turned off. Every
         fuel-up can still be added by hand: the Fuel-Up form works exactly
         the same. <a href="/beta#pricing">See what the plans include</a>
       </p>
-    </div>
+    </section>
   {:else if !data.configured}
-    <p class="form-banner-error">
+    <p class="card late">
       AI Auto Fill isn't set up yet - the AI endpoint is not configured on this server.
     </p>
   {:else}
-    <form method="POST" enctype="multipart/form-data" class="ai-form" onsubmit={runStaged}>
-      <div class="form-section">Photo</div>
-      <div class="attach-row">
-        {#if receipt}
-          <div class="photo-thumb">
-            <img src={receipt.url} alt="Your photo" />
-            <button type="button" class="thumb-del" onclick={clearReceipt} aria-label="Remove receipt photo">&#10005;</button>
-          </div>
-        {/if}
-        <!-- One receipt only: once a photo is picked the add square is
-             hidden (the input stays mounted so the form still posts the
-             file); the x on the thumbnail clears it to pick another. -->
-        <label class="attach-square" class:sq-hidden={receipt !== null} aria-label="Attach receipt photo">
-          {@html plusCircleIcon}
-          <input bind:this={fileInput} type="file" name="receipt" accept="image/*" hidden onchange={onPick} />
-        </label>
-      </div>
-      <button type="submit" class="ai-btn" disabled={submitting || !receipt}>
+    <form method="POST" enctype="multipart/form-data" class="stack" onsubmit={runStaged}>
+      <section class="card stack">
+        <h2>Photo</h2>
+        <div class="photos">
+          {#if receipt}
+            <div class="thumb">
+              <img src={receipt.url} alt="Your photo" />
+              <button type="button" onclick={clearReceipt} aria-label="Remove receipt photo">&#10005;</button>
+            </div>
+          {/if}
+          <!-- One receipt only: once a photo is picked the add square is
+               hidden (the input stays mounted so the form still posts the
+               file); the x on the thumbnail clears it to pick another. -->
+          <label class="attach" class:sq-hidden={receipt !== null} aria-label="Attach receipt photo">
+            {@html plusCircleIcon}
+            <input bind:this={fileInput} type="file" name="receipt" accept="image/*" hidden onchange={onPick} />
+          </label>
+          <p class="help">One photo of the receipt or the pump display.</p>
+        </div>
+      </section>
+      <button type="submit" class="primary" disabled={submitting || !receipt}>
         {submitting ? 'Reading photo...' : 'Auto Fill from Photo'}
       </button>
 
       {#if running || stageError}
-        <div class="progress-box">
+        <section class="card stack">
           <div class="progress-track"><div class="progress-fill" style="width: {progressPct}%"></div></div>
           <ul class="steps">
             {#each STEP_DEFS as s}
@@ -274,18 +279,18 @@
               </li>
             {/each}
           </ul>
-        </div>
+        </section>
       {/if}
     </form>
   {/if}
 
   {#if form?.ocrText}
-    <details class="ocr-details">
+    <details class="card ocr-details">
       <summary>Text read from your photo</summary>
       <pre>{form.ocrText}</pre>
     </details>
   {:else if stageOcrText && stageError}
-    <details class="ocr-details">
+    <details class="card ocr-details">
       <summary>Text read from your photo</summary>
       <pre>{stageOcrText}</pre>
     </details>
@@ -293,79 +298,50 @@
 </div>
 
 <style>
-  .ai-wrap { padding-bottom: 34px; }
-  .plan-note {
-    border: 1.5px solid var(--teal); border-radius: 10px;
-    padding: 14px 16px; margin-top: 14px; line-height: 1.5; font-size: 15.5px;
-  }
-  .plan-note p { margin: 0; }
-  .plan-note p + p { margin-top: 6px; }
-  .plan-note a { color: var(--teal-dark); font-weight: 700; }
-  :global(.phone[data-theme="dark"]) .plan-note a { color: var(--teal); }
-  .ai-intro { font-size: 16.5px; line-height: 1.55; color: #333; padding: 16px 18px 0; }
-  .ai-tips { font-size: 14.5px; line-height: 1.5; color: #666; padding: 10px 18px 0; margin: 0; }
-  .ai-form { padding: 0 16px; }
-  /* The thumbnail's x hangs 8px below the image; keep it off the button. */
-  .ai-form .attach-row { margin-bottom: 18px; }
+  .ai-intro { font-size: 16px; line-height: 1.55; }
   .sq-hidden { display: none; }
-  .ai-btn {
-    display: block; width: 100%; margin-top: 20px; padding: 13px;
-    background: var(--teal); color: #fff; border: none; border-radius: 4px;
-    font-size: 17px; font-weight: 700; cursor: pointer; font-family: inherit;
-  }
-  .ai-btn:disabled { background: #b0bec5; cursor: default; }
-  .progress-box { margin-top: 20px; }
   .progress-track {
     height: 10px;
-    background: #e3e8ee;
+    background: var(--line);
     border-radius: 5px;
     overflow: hidden;
   }
   .progress-fill {
     height: 100%;
-    background: var(--teal);
+    background: var(--badge);
     border-radius: 5px;
     transition: width 0.45s ease;
   }
-  .steps { list-style: none; margin: 14px 0 0; padding: 0; }
+  .steps { list-style: none; margin: 0; padding: 0; }
   .steps li {
     display: flex;
     align-items: baseline;
     gap: 9px;
     padding: 5px 0;
     font-size: 15.5px;
-    color: #999;
+    color: var(--grey);
   }
-  .steps li.step-active { color: #222; font-weight: 600; }
-  .steps li.step-done { color: #333; }
-  .steps li.step-failed { color: #c62828; font-weight: 600; }
+  .steps li.step-active { color: var(--ink); font-weight: 700; }
+  .steps li.step-done { color: var(--ink); }
+  .steps li.step-failed { color: var(--late); font-weight: 700; }
   .step-mark { width: 16px; text-align: center; font-weight: 700; flex: 0 0 auto; }
-  .step-done .step-mark { color: #2e7d32; }
-  .step-failed .step-mark { color: #c62828; }
-  .step-note { color: #888; font-size: 13.5px; font-weight: 400; }
+  .step-done .step-mark { color: var(--mint); }
+  .step-failed .step-mark { color: var(--late); }
+  .step-note { color: var(--grey); font-size: 13.5px; font-weight: 400; }
   .pulse {
     display: inline-block;
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--teal);
+    background: var(--badge);
     animation: pulse 0.9s ease-in-out infinite alternate;
   }
   @keyframes pulse {
     from { opacity: 0.25; transform: scale(0.8); }
     to { opacity: 1; transform: scale(1.15); }
   }
-  .ocr-details { margin: 18px 16px 0; }
-  .ocr-details summary { color: var(--teal-dark); font-weight: 700; cursor: pointer; font-size: 15px; }
   .ocr-details pre {
-    white-space: pre-wrap; word-break: break-word; background: #f5f5f5; border: 1px solid #e0e0e0;
-    border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #444; max-height: 300px; overflow: auto;
+    white-space: pre-wrap; word-break: break-word; background: var(--field); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 12px; font-size: 13px; color: var(--ink); max-height: 300px; overflow: auto;
   }
-
-  /* Dark theme */
-  :global(.phone[data-theme="dark"]) .ai-intro { color: var(--ink); }
-  :global(.phone[data-theme="dark"]) .ai-tips { color: #a6abb3; }
-  :global(.phone[data-theme="dark"]) .steps li.step-active { color: #fff; }
-  :global(.phone[data-theme="dark"]) .steps li.step-done { color: #c9ccd1; }
-  :global(.phone[data-theme="dark"]) .progress-track { background: #2a2e34; }
 </style>

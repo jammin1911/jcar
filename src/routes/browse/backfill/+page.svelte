@@ -20,9 +20,10 @@
 
 <SubHeader title="Backfill Records" backHref="/browse" />
 
-<form method="GET" class="veh-form">
-  <label class="fld">
-    <span>Vehicle</span>
+<div class="page">
+<form method="GET" class="card stack">
+  <label>
+    Vehicle
     <select
       name="vehicle"
       value={data.vehicleId}
@@ -37,22 +38,21 @@
 </form>
 
 {#if form?.error}
-  <p class="err">{form.error}</p>
+  <p class="card late">{form.error}</p>
 {/if}
 
-<form method="POST" action="?/preview" class="bf-form">
+<form method="POST" action="?/preview" class="stack">
+  <section class="card stack">
   <input type="hidden" name="vehicleId" value={data.vehicleId} />
 
-  <label class="fld">
-    <span>Type</span>
+  <label>Type
     <select name="type" value={values.type}>
       <option value="expense">Expense</option>
       <option value="service">Service</option>
     </select>
   </label>
 
-  <label class="fld">
-    <span>Title</span>
+  <label>Title
     <input type="text" name="title" value={values.title} list="bf-titles" placeholder="Insurance" />
     <datalist id="bf-titles">
       {#each data.titles as t}
@@ -61,18 +61,15 @@
     </datalist>
   </label>
 
-  <label class="fld">
-    <span>Amount (each)</span>
+  <label>Amount (each)
     <input type="number" name="totalCost" value={values.totalCost} step="0.01" min="0" inputmode="decimal" placeholder="142.00" />
   </label>
 
-  <label class="fld">
-    <span>Notes (optional)</span>
+  <label>Notes (optional)
     <input type="text" name="notes" value={values.notes} />
   </label>
 
-  <label class="fld">
-    <span>Location (optional)</span>
+  <label>Location (optional)
     <select name="locationId" value={values.locationId}>
       <option value="">None</option>
       {#each data.locations as l}
@@ -81,10 +78,12 @@
     </select>
   </label>
 
-  <div class="sect">Repeats</div>
+  </section>
 
-  <label class="fld">
-    <span>Repeat by</span>
+  <section class="card stack">
+  <div class="section"><h2>Repeats</h2></div>
+
+  <label>Repeat by
     <select name="mode" bind:value={mode}>
       <option value="time">Time</option>
       <option value="distance">Odometer</option>
@@ -92,8 +91,7 @@
   </label>
 
   {#if mode === 'time'}
-  <label class="fld">
-    <span>Frequency</span>
+  <label>Frequency
     <select name="freq" bind:value={freq}>
       <option value="daily">Daily</option>
       <option value="weekly">Weekly</option>
@@ -102,14 +100,12 @@
     </select>
   </label>
 
-  <label class="fld">
-    <span>Every</span>
+  <label>Every
     <input type="number" name="every" value={values.every} min="1" max="52" step="1" />
   </label>
 
   {#if freq === 'weekly'}
-    <label class="fld">
-      <span>Day of week</span>
+    <label>Day of week
       <select name="dayOfWeek" value={values.dayOfWeek}>
         {#each weekdays as d, i}
           <option value={String(i)}>{d}</option>
@@ -119,8 +115,7 @@
   {/if}
 
   {#if freq === 'monthly'}
-    <label class="fld">
-      <span>Day of month</span>
+    <label>Day of month
       <select name="dayOfMonth" value={values.dayOfMonth}>
         {#each Array.from({ length: 31 }, (_, i) => i + 1) as d}
           <option value={String(d)}>{ord(d)}</option>
@@ -130,16 +125,14 @@
   {/if}
 
   {#if freq === 'yearly'}
-    <label class="fld">
-      <span>Month</span>
+    <label>Month
       <select name="month" value={values.month}>
         {#each months as m, i}
           <option value={String(i + 1)}>{m}</option>
         {/each}
       </select>
     </label>
-    <label class="fld">
-      <span>Day of month</span>
+    <label>Day of month
       <select name="dayOfMonth" value={values.dayOfMonth}>
         {#each Array.from({ length: 31 }, (_, i) => i + 1) as d}
           <option value={String(d)}>{ord(d)}</option>
@@ -168,16 +161,14 @@
   {/if}
 
   {#if mode === 'distance'}
-    <label class="fld">
-      <span>Interval ({data.distUnit})</span>
+    <label>Interval ({data.distUnit})
       <input type="number" name="interval" value={values.interval} min="1" step="any" inputmode="decimal" placeholder="8000" />
     </label>
-    <label class="fld">
-      <span>Starting odometer ({data.distUnit})</span>
+    <label>Starting odometer ({data.distUnit})
       <input type="number" name="startOdometer" value={values.startOdometer || data.purchasedOdometerDisplay} min="0" step="any" inputmode="decimal" />
     </label>
     {#if data.costTracking}
-      <p class="note">This vehicle is cost tracking only, so it has no odometer history to backfill against.</p>
+      <p class="hint">This vehicle is cost tracking only, so it has no odometer history to backfill against.</p>
     {/if}
     <input type="hidden" name="freq" value={values.freq} />
     <input type="hidden" name="every" value={values.every} />
@@ -186,27 +177,29 @@
     <input type="hidden" name="month" value={values.month} />
   {/if}
 
-  <div class="sect">How far back</div>
+  </section>
 
-  <label class="fld">
-    <span>End date (most recent)</span>
+  <section class="card stack">
+  <div class="section"><h2>How far back</h2></div>
+
+  <label>End date (most recent)
     <input type="date" name="end" value={values.end} />
   </label>
 
   {#if mode === 'time'}
-  <label class="range-row">
+  <label class="check range-row">
     <input type="radio" name="range" value="count" checked={values.range === 'count'} />
     <span>Number of payments</span>
     <input type="number" name="count" value={values.count} min="1" max="1000" step="1" class="range-num" />
   </label>
 
-  <label class="range-row">
+  <label class="check range-row">
     <input type="radio" name="range" value="date" checked={values.range === 'date'} />
     <span>Start date</span>
     <input type="date" name="until" value={values.until} class="range-date" />
   </label>
 
-  <label class="range-row">
+  <label class="check range-row">
     <input type="radio" name="range" value="purchase" checked={values.range === 'purchase'} disabled={!data.purchasedDate} />
     <span>
       Purchase date
@@ -218,15 +211,17 @@
     </span>
   </label>
   {:else}
-    <label class="fld">
-      <span>Start date</span>
+    <label>Start date
       <input type="date" name="until" value={values.until || data.purchasedDate} />
     </label>
     <input type="hidden" name="range" value="date" />
   {/if}
 
-  <button type="submit" class="btn primary">Continue</button>
+  </section>
+
+  <button type="submit" class="primary">Continue</button>
 </form>
+</div>
 
 {#if form?.preview}
   <div class="overlay">
@@ -254,7 +249,7 @@
         <input type="hidden" name="vehicleId" value={data.vehicleId} />
         <div class="dlg-btns">
           <a class="btn" href={cancelHref}>Cancel</a>
-          <button type="submit" class="btn primary">Create {form.preview.count} Records</button>
+          <button type="submit" class="btn primary-btn">Create {form.preview.count} Records</button>
         </div>
       </form>
     </div>
@@ -262,45 +257,23 @@
 {/if}
 
 <style>
-  .veh-form { padding: 14px 16px 0; }
-  .bf-form { padding: 4px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
-  .fld { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 14.5px; }
-  .fld span { color: var(--ink); }
-  .fld input, .fld select {
-    font: inherit; font-weight: 400; padding: 10px 12px;
-    border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink);
-  }
-  :global(.phone[data-theme='dark']) .fld input,
-  :global(.phone[data-theme='dark']) .fld select { background: #1d2025; }
-  .sect { font-weight: 800; font-size: 15.5px; margin-top: 8px; color: var(--ink); }
-  .range-row { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; }
+  .range-row { gap: 9px; font-size: 15px; font-weight: 700; }
   .range-row small { display: block; font-weight: 400; color: var(--grey); }
-  .range-num { width: 92px; margin-left: auto; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
-  .range-date { margin-left: auto; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
-  .err {
-    margin: 14px 16px 0; padding: 10px 12px; border-radius: 9px;
-    background: #fdecea; color: #a1211a; font-weight: 600; font-size: 14.5px;
-  }
-  .btn {
-    display: inline-block; text-align: center; text-decoration: none; cursor: pointer;
-    font: inherit; font-weight: 700; padding: 11px 18px; border-radius: 10px;
-    border: 1px solid var(--line); background: #fff; color: var(--ink);
-  }
-  .btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
-  .bf-form .btn.primary { margin-top: 6px; }
+  :global(.page) .range-num { width: 92px; flex: none; margin: 0 0 0 auto; }
+  :global(.page) .range-date { width: auto; flex: none; margin: 0 0 0 auto; }
   .overlay {
     position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55);
     display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 60;
   }
   .dialog {
-    background: var(--bg); color: var(--ink); border-radius: 14px; padding: 20px;
+    background: var(--surface); color: var(--ink); border-radius: 16px; padding: 20px;
     max-width: 400px; width: 100%; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
   }
-  .dlg-title { font-size: 18px; font-weight: 800; margin: 0 0 8px; }
+  .dlg-title { font-size: 18px; font-weight: 700; margin: 0 0 8px; }
   .dlg-line { margin: 0 0 6px; font-size: 15px; }
   .dlg-slots { margin: 2px 0 8px; padding-left: 20px; font-size: 15px; }
   .dlg-slots li { margin-bottom: 2px; }
-  .note { margin: 0; font-size: 14px; color: var(--grey); }
-  .dlg-total { margin: 10px 0 16px; font-size: 16px; font-weight: 800; }
+  .dlg-total { margin: 10px 0 16px; font-size: 16px; font-weight: 700; }
   .dlg-btns { display: flex; gap: 10px; justify-content: flex-end; }
+  .primary-btn { background: var(--badge); color: var(--on); }
 </style>

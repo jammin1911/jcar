@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db, locations, records } from './db';
 import { getSelectedVehicle, getSettings, numOrNull } from './vehicles';
 import { getVehicleRecords } from './stats';
-import { nowLocalInput, fmtDateTime, fmtNum, distLabel, type DisplaySettings } from '$lib/format';
+import { nowLocalInput, fmtDateTime, fmtNum, distLabel, volLabel, type DisplaySettings } from '$lib/format';
 import { fmtOdometer, ungroupOdometer } from '$lib/odometer';
 import { getRecordPhotos } from './photos';
 import { getDisplayName } from './users';
@@ -96,6 +96,7 @@ export async function loadRecordPage(
     }
   }
 
+  const settings = await getSettings(user.id);
   return {
     vehicleName: vehicle.name,
     vehicleId: vehicle.id,
@@ -105,7 +106,9 @@ export async function loadRecordPage(
     locationId,
     locationLabel,
     editing,
-    settings: await getSettings(user.id)
+    settings,
+    distUnit: distLabel(settings),
+    volUnit: volLabel(settings)
   };
 }
 
