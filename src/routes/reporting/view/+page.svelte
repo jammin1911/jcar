@@ -179,19 +179,21 @@
 </div>
 
 <style>
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .chips { display: flex; gap: 6px; }
   .chip {
-    flex: none;
+    flex: 1 1 0;
+    justify-content: center;
+    white-space: nowrap;
     min-height: 44px;
     display: inline-flex;
     align-items: center;
-    padding: 8px 12px;
+    padding: 8px 4px;
     border-radius: 12px;
     background: var(--surface);
     border: 1px solid var(--line);
     color: var(--ink);
     font-weight: 700;
-    font-size: 14.5px;
+    font-size: clamp(13px, 3.8vw, 14.5px);
     text-decoration: none;
   }
   .chip.active { background: var(--badge); border-color: var(--badge); color: var(--on); }
