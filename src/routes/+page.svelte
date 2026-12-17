@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { icons, iconsDark, dotsIcon, remindersIcon } from '$lib/icons';
+  import { sceneLight, sceneDark } from '$lib/scene';
   import SaveToast from '$lib/components/SaveToast.svelte';
 
   let { data } = $props();
@@ -108,7 +109,7 @@
     { label: 'Vehicle Details', href: '/vehicle', icon: ic.vehicleDetails, plus: false },
     { label: 'Predictions', href: '/predictions', icon: ic.predictions, plus: false },
     { label: 'Settings', href: '/settings', icon: ic.settings, plus: false },
-    { label: 'Reminders', href: '/reminders', icon: remindersIcon(data.reminderDue > 0), plus: false, badge: data.reminderDue },
+    { label: 'Reminders', href: '/reminders', icon: remindersIcon(data.reminderDue > 0, data.theme === 'dark'), plus: false, badge: data.reminderDue },
     { label: 'Sharing', href: '/sharing', icon: ic.sharing, plus: false, dot: data.pendingInvites > 0 }
   ];
 </script>
@@ -129,7 +130,7 @@
       {/if}
       <details class="veh-menu" bind:this={vehMenuEl}>
         <summary class="veh-current" aria-label="Select vehicle">
-          {current.name}
+          <span class="veh-current-name">{current.name}</span><svg class="veh-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </summary>
         <div class="veh-dropdown">
           {#each data.vehicles as v}
@@ -184,7 +185,10 @@
   </div>
 {/if}
 
-<h1 class="page-title">Dashboard</h1>
+<div class="banner">
+  <h1>Dashboard</h1>
+  {@html data.theme === 'dark' ? sceneDark : sceneLight}
+</div>
 
 {#if data.vehicles.length === 0}
   {#if data.pendingInviteList.length > 0}
@@ -220,60 +224,67 @@
   <nav class="console-grid">
     {#each tiles as t}
       <a class="tile" href={t.href}>
-        <span class="tile-icon">{@html t.icon}{#if t.plus}<span class="plus">{@html ic.plusBadge}</span>{/if}{#if t.dot}<span class="dot" aria-label="You have a sharing invite waiting"></span>{/if}{#if t.badge}<span class="badge" aria-label="{t.badge} reminders due">{t.badge}</span>{/if}</span>
-        <span>{t.label}</span>
+        {#if t.plus}<span class="plus">{@html ic.plusBadge}</span>{/if}{#if t.dot}<span class="dot" aria-label="You have a sharing invite waiting"></span>{/if}{#if t.badge}<span class="badge" aria-label="{t.badge} reminders due">{t.badge}</span>{/if}
+        <span class="tile-icon">{@html t.icon}</span>
+        <span class="tile-label">{t.label}</span>
       </a>
     {/each}
   </nav>
   {#if data.demoMode}
     <p class="demo-note">
-      This is a live demo with seeded sample data. Feel free to add, edit or delete
-      anything while you test - it resets itself automatically every 24 hours.
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="8" r="1.4" fill="currentColor"/></svg>
+      <span>This is a live demo with seeded sample data. Feel free to add, edit or delete
+      anything while you test - it resets itself automatically every 24 hours.</span>
     </p>
   {/if}
 {/if}
 
 <style>
-  .demo-note { color: #999; font-size: 14.5px; line-height: 1.5; text-align: center; margin: 26px 30px 0; }
+  .demo-note {
+    display: flex; gap: 10px; color: var(--grey);
+    font-size: 14px; line-height: 1.5; margin: 24px 20px 0; padding-bottom: 22px;
+  }
+  .demo-note svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; color: var(--teal-dark); }
   .no-vehicle { text-align: center; margin: 40px 30px 0; }
-  .no-vehicle-text { color: #666; font-size: 17px; margin: 0 0 20px; }
+  .no-vehicle-text { color: var(--grey); font-size: 17px; margin: 0 0 20px; }
   /* Invite card for users with no vehicles and pending shares. */
   .invite-card {
     margin: 26px 16px 0; padding: 14px 16px 10px;
-    border: 1.5px solid var(--teal); border-radius: 10px; background: #fff;
+    border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+    box-shadow: var(--shadow);
   }
-  .invite-title { font-size: 16px; font-weight: 700; color: #333; margin: 0 0 6px; }
+  .invite-title { font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
   .invite-row {
     display: flex; align-items: center; gap: 10px;
-    padding: 8px 0; border-top: 1px solid #eee;
+    padding: 8px 0; border-top: 1px solid var(--line);
   }
   .invite-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-  .invite-veh { font-size: 16.5px; font-weight: 700; color: #333; overflow-wrap: anywhere; }
-  .invite-by { font-size: 13.5px; color: #999; }
+  .invite-veh { font-size: 16.5px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+  .invite-by { font-size: 13.5px; color: var(--grey); }
   .invite-actions { display: flex; gap: 8px; flex: 0 0 auto; }
   .invite-btn {
-    padding: 8px 12px; font-size: 14.5px; font-weight: 700; border-radius: 4px; cursor: pointer;
-    border: 1.5px solid var(--teal); background: #fff; color: var(--teal-dark); font-family: inherit;
+    padding: 8px 14px; font-size: 14.5px; font-weight: 700; border-radius: 12px; cursor: pointer;
+    border: 1.5px solid var(--badge); background: var(--surface); color: var(--teal-dark); font-family: inherit;
     white-space: nowrap;
   }
-  .invite-btn.solid { background: var(--teal); color: #fff; }
-  .invite-note { font-size: 13.5px; color: #999; margin: 8px 0 2px; line-height: 1.4; }
+  .invite-btn.solid { background: var(--badge); color: var(--on); }
+  .invite-note { font-size: 13.5px; color: var(--grey); margin: 8px 0 2px; line-height: 1.4; }
   .empty-btn {
     display: block;
     max-width: 300px;
     margin: 0 auto 12px;
     padding: 13px 16px;
-    background: var(--teal);
-    color: #fff;
-    border-radius: 6px;
+    background: var(--badge);
+    color: var(--on);
+    border-radius: 12px;
     font-size: 17px;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
   }
   .empty-btn.outline {
-    background: #fff;
+    background: var(--surface);
     color: var(--teal-dark);
-    border: 1.5px solid var(--teal-dark);
+    border: 1.5px solid var(--badge);
   }
   .dots-menu { position: relative; flex: 0 0 auto; }
   .dots-menu summary { list-style: none; }
@@ -281,14 +292,15 @@
   .dots-dropdown {
     position: absolute;
     right: 0;
-    top: calc(100% + 6px);
-    background: #fff;
+    top: calc(100% + 8px);
+    background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 8px;
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
-    min-width: 160px;
+    border-radius: 16px;
+    box-shadow: 0 10px 32px rgba(0, 26, 57, 0.25);
+    min-width: 200px;
     z-index: 60;
     overflow: hidden;
+    padding: 6px;
   }
   .dots-item {
     display: block;
@@ -296,15 +308,16 @@
     box-sizing: border-box;
     text-decoration: none;
     text-align: left;
-    padding: 13px 16px;
+    padding: 12px;
     background: none;
     border: 0;
+    border-radius: 11px;
     font-size: 16.5px;
     font-family: inherit;
-    color: #222;
+    color: var(--ink);
     cursor: pointer;
   }
-  .dots-item:active { background: #f0f0f0; }
+  .dots-item:active { background: var(--selected); }
   .install-overlay {
     position: fixed; inset: 0; z-index: 60;
     background: rgba(0, 0, 0, 0.55);
@@ -312,27 +325,14 @@
     padding: 24px;
   }
   .install-card {
-    background: #fff; color: #222; border-radius: 12px;
+    background: var(--surface); color: var(--ink); border-radius: 16px;
     padding: 20px; max-width: 340px; width: 100%;
   }
   .install-card h2 { font-size: 19px; margin: 0 0 10px; }
   .install-card p { font-size: 16px; line-height: 1.5; margin: 0 0 16px; }
   .install-close {
     display: block; width: 100%; padding: 11px;
-    background: var(--teal); color: #fff; border: 0; border-radius: 4px;
-    font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit;
+    background: var(--badge); color: var(--on); border: 0; border-radius: 12px;
+    font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit;
   }
-
-  /* Dark theme */
-  :global(.phone[data-theme="dark"]) .no-vehicle-text { color: #a6abb3; }
-  :global(.phone[data-theme="dark"]) .invite-card { background: #1d2025; }
-  :global(.phone[data-theme="dark"]) .invite-title, :global(.phone[data-theme="dark"]) .invite-veh { color: var(--ink); }
-  :global(.phone[data-theme="dark"]) .invite-row { border-top-color: #26292f; }
-  :global(.phone[data-theme="dark"]) .invite-btn { background: #1d2025; }
-  :global(.phone[data-theme="dark"]) .invite-btn.solid { background: var(--teal); color: #fff; }
-  :global(.phone[data-theme="dark"]) .empty-btn.outline { background: #1d2025; }
-  :global(.phone[data-theme="dark"]) .dots-dropdown { background: #1d2025; }
-  :global(.phone[data-theme="dark"]) .dots-item { color: var(--ink); }
-  :global(.phone[data-theme="dark"]) .dots-item:active { background: #26292f; }
-  :global(.phone[data-theme="dark"]) .install-card { background: #1d2025; color: var(--ink); }
 </style>

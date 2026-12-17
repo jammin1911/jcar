@@ -25,9 +25,10 @@
 <style>
   .header-actions { display: inline-flex; align-items: center; gap: 4px; }
   .ai-chip {
-    color: #fff; text-decoration: none; font-weight: 800; font-size: 15px;
-    letter-spacing: 0.06em; border: 2px solid rgba(255, 255, 255, 0.85);
-    border-radius: 999px; padding: 3px 11px; line-height: 1.25;
+    color: var(--teal-dark); background: var(--surface); text-decoration: none;
+    font-weight: 700; font-size: 15px; letter-spacing: 0.06em;
+    border-radius: 999px; padding: 10px 14px; line-height: 1.25;
+    box-shadow: var(--shadow);
   }
 </style>
 
