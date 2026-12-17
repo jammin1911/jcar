@@ -981,3 +981,4 @@ button:disabled { opacity: 0.48; cursor: default; }
 .list > .kv:last-child { padding-bottom: 3px; }
 .section .sec-icon { flex: 0 0 auto; width: 36px; height: 36px; }
 .section .sec-icon svg { width: 36px; height: 36px; }
+.page label.cell { display: flex; }

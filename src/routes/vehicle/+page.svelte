@@ -4,6 +4,9 @@
 
   let { data, form } = $props();
   const ic = data.theme === 'dark' ? { ...icons, ...iconsDark } : icons;
+  const allRows = [...data.top, ...data.units, ...data.rest];
+  const notesRow = allRows.find(([k]) => k === 'Notes');
+  const specRows = allRows.filter(([k]) => k !== 'Notes');
 </script>
 
 <SubHeader title="Vehicle Details" />
@@ -27,11 +30,18 @@
       {/if}
     </div>
     <div class="list">
-      {#each [...data.top, ...data.units, ...data.rest] as [k, val]}
+      {#each specRows as [k, val]}
         <div class="kv"><span>{k}</span><b>{val}</b></div>
       {/each}
     </div>
   </section>
+
+  {#if notesRow && notesRow[1]}
+    <section class="card stack">
+      <h2>Notes</h2>
+      <p class="notes-text">{notesRow[1]}</p>
+    </section>
+  {/if}
 
   <section class="card stack">
     <div class="section">
@@ -93,4 +103,5 @@
   .add-btn { width: 40px; height: 40px; color: var(--teal-dark); display: grid; place-items: center; }
   .add-btn svg { width: 34px; height: 34px; }
   .delete-btn { width: 100%; }
+  .notes-text { white-space: pre-line; line-height: 1.5; }
 </style>
