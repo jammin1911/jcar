@@ -16,7 +16,7 @@ Everything is per user. Each account has its own vehicles, and a vehicle can be 
   them
 - Fuel economy that handles partial and missed fill-ups properly, so the
   averages stay honest
-- Statistics, charts and predictions (next fuel-up, range, trip costs)
+- Statistics, reporting and predictions (next fuel-up, range, trip costs)
 - Vehicle details and a parts list with the specs you look up twice a year
 - Vehicle sharing by invite, the other person can add and edit records but
   cannot delete the vehicle
