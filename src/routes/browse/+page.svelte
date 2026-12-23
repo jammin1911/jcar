@@ -20,7 +20,7 @@
 <SubHeader title="Browse Records" actionHref={data.filterHref} actionIcon={filterIcon} actionLabel="Filter records" action2Href={data.backfillHref} action2Icon={backfillIcon} action2Label="Backfill records" />
 
 {#if data.flash}
-  <SaveToast message={data.flash.message} detail={data.flash.detail} />
+  <SaveToast message={data.flash.message} detail={data.flash.detail} warning={data.flash.warning} />
 {/if}
 
 <div class="page">

@@ -7,7 +7,8 @@ import {
   updateRecord,
   getEditableRecord,
   validateRecordInput,
-  failValues
+  failValues,
+  missingInfo
 } from '$lib/server/recordPage';
 import { db } from '$lib/server/db';
 import { bumpVehicle } from '$lib/server/versions';
@@ -53,7 +54,7 @@ export const actions: Actions = {
       await storePhotos(id, processed.buffers, tx);
       await bumpVehicle(tx, page.vehicleId);
     });
-    setFlash(cookies, 'service');
+    setFlash(cookies, 'service', null, missingInfo(input, page.costTracking));
     throw redirect(303, editId ? '/browse' : '/');
   }
 };

@@ -428,6 +428,14 @@ svg { display: block; }
   animation: save-toast-life 3.4s ease forwards;
 }
 .save-toast-detail { font-weight: 400; }
+/* saved with important information missing - orange, and it stays
+   up longer so the warning actually gets read */
+.save-toast.warn {
+  background: #fff2d3;
+  border-color: #e0a63c;
+  color: #834700;
+  animation-duration: 5.5s;
+}
 @keyframes save-toast-life {
   0% { opacity: 0; }
   7% { opacity: 1; }
@@ -671,6 +679,11 @@ svg { display: block; }
   background: #143c29;
   border-color: #2f6b45;
   color: #bcebd0;
+}
+.phone[data-theme="dark"] .save-toast.warn {
+  background: #402f19;
+  border-color: #a97a2e;
+  color: #ffd28d;
 }
 .phone[data-theme="dark"] .form-banner-error { color: #ffabb6; background: #432131; border-color: #6e363c; }
 .phone[data-theme="dark"] .location-row svg { color: #ff7683; }

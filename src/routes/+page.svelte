@@ -115,7 +115,7 @@
 </script>
 
 {#if data.flash}
-  <SaveToast message={data.flash.message} detail={data.flash.detail} />
+  <SaveToast message={data.flash.message} detail={data.flash.detail} warning={data.flash.warning} />
 {/if}
 
 <header class="app-header">

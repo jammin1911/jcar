@@ -273,3 +273,24 @@ export async function updateRecord(recordId: number, input: RecordInput, exec: E
     })
     .where(eq(records.id, recordId));
 }
+
+/**
+ * Important information a save went through without. Saving stays
+ * allowed - the pop-up just turns orange and names what is missing,
+ * so a blank odometer never looks like a clean save. Cost-tracking
+ * vehicles have no odometer by design, so they never warn for one.
+ * A fuel total that price x volume can fill in is not missing.
+ */
+export function missingInfo(input: RecordInput, costTracking: boolean): string[] {
+  const missing: string[] = [];
+  if (input.type === 'note') {
+    if (!input.notes) missing.push('notes');
+    return missing;
+  }
+  if (!costTracking && input.odometer == null) missing.push('odometer');
+  if (input.type === 'fuel' && input.volume == null) missing.push('volume');
+  const totalDerivable =
+    input.type === 'fuel' && input.pricePerUnit != null && input.volume != null;
+  if (input.totalCost == null && !totalDerivable) missing.push('totalCost');
+  return missing;
+}
