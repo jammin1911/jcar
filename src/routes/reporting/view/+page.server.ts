@@ -114,7 +114,7 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
 
   if (def.kind === 'compare') {
     const vehicles = (await getUserVehicles(user.id))
-      .filter((a) => a.vehicle.active === 1)
+      .filter((a) => a.vehicle.active === 1 && a.vehicle.costTracking !== 1)
       .map((a) => ({ id: a.vehicle.id, name: a.vehicle.name }));
     const averages = await getVehicleAverages(vehicles, s, cutoffRet);
     const max = Math.max(...averages.map((a) => a.v), 1);
@@ -156,7 +156,7 @@ export const load: PageServerLoad = async ({ locals, cookies, url }) => {
   let srcPoints = def.points;
   if (key === 'spending' && (spendAll || typesCustom)) {
     const ids = spendAll
-      ? (await getUserVehicles(user.id)).filter((a) => a.vehicle.active === 1).map((a) => a.vehicle.id)
+      ? (await getUserVehicles(user.id)).filter((a) => a.vehicle.active === 1 && a.vehicle.costTracking !== 1).map((a) => a.vehicle.id)
       : [access.vehicle.id];
     srcPoints = await getSpendingSeries(ids, spendTypes, cutoffRet);
   }

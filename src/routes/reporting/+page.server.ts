@@ -79,7 +79,7 @@ export const load: PageServerLoad = async ({ locals, cookies }) => {
   const defs = await getCharts(access.vehicle.id, s, cutoff, access.vehicle.costTracking === 1);
 
   const vehicles = (await getUserVehicles(user.id))
-    .filter((a) => a.vehicle.active === 1)
+    .filter((a) => a.vehicle.active === 1 && a.vehicle.costTracking !== 1)
     .map((a) => ({ id: a.vehicle.id, name: a.vehicle.name }));
   const averages = await getVehicleAverages(vehicles, s, cutoff);
 
