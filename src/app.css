@@ -936,6 +936,27 @@ button:disabled { opacity: 0.48; cursor: default; }
 .metrics div + div { border-left: 1px solid var(--line); }
 .metric { padding: 12px; background: var(--selected); border-radius: 12px; }
 .metric b { display: block; color: var(--teal-dark); font-size: 20px; }
+/* statistics tables - label left, value right, digits lined up */
+.stats-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.stats-table td { padding: 8px 2px; border-top: 1px solid var(--line); }
+.stats-table tr:first-child td { border-top: none; }
+.stats-table td.k { color: var(--grey); }
+.stats-table td.v {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--teal-dark);
+  white-space: nowrap;
+}
+.stats-table tr.sub td {
+  border-top: none;
+  padding: 14px 2px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--badge);
+}
 .num { display: block; font-size: 28px; letter-spacing: -0.045em; color: var(--teal-dark); font-weight: 700; }
 .check { min-height: 48px; display: flex; align-items: center; font-size: 16px; font-weight: 400; cursor: pointer; }
 .page .check input {

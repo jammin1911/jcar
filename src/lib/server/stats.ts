@@ -137,10 +137,14 @@ export interface Summary {
   recordCount: number;
   fuelCount: number;
   serviceExpenseCount: number;
+  serviceCount: number;
+  expenseCount: number;
   totalRunningCost: number;
   fuelTotalCost: number;
   fuelTotalVolume: number;
   serviceExpenseTotal: number;
+  serviceTotal: number;
+  expenseTotal: number;
   /** max odometer - min odometer across all records with an odometer */
   totalDistance: number;
   firstDate: Date | null;
@@ -165,14 +169,20 @@ export function summarize(all: RecordRow[]): Summary {
   const spanDays = firstDate && lastDate ? Math.max(1, (lastDate.getTime() - firstDate.getTime()) / 86400000) : 0;
 
   const se = all.filter((r) => r.type === 'service' || r.type === 'expense');
+  const services = all.filter((r) => r.type === 'service');
+  const expenses = all.filter((r) => r.type === 'expense');
   return {
     recordCount: all.length,
     fuelCount: fuels.length,
     serviceExpenseCount: se.length,
+    serviceCount: services.length,
+    expenseCount: expenses.length,
     totalRunningCost: all.reduce((a, r) => a + (r.totalCost ?? 0), 0),
     fuelTotalCost: fuels.reduce((a, r) => a + (r.totalCost ?? 0), 0),
     fuelTotalVolume: fuelVol,
     serviceExpenseTotal: se.reduce((a, r) => a + (r.totalCost ?? 0), 0),
+    serviceTotal: services.reduce((a, r) => a + (r.totalCost ?? 0), 0),
+    expenseTotal: expenses.reduce((a, r) => a + (r.totalCost ?? 0), 0),
     totalDistance,
     firstDate,
     lastDate,
