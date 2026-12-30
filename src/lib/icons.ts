@@ -9,7 +9,7 @@ const n = (inner: string, attrs = '', box = '0 0 64 64') =>
 
 export const icons = {
   fuel: n(`<path fill="#d77609" fill-opacity=".16" d="M11 55V13q0-6 6-6h17q6 0 6 6v42Z"/><path d="M7 56h37M40 27q7 0 7 7v8a5 5 0 0 0 10 0V22l-9-10"/><path fill="#d77609" stroke="none" d="M49 15v7q0 5 8 5v-5Z"/><rect fill="#fff" x="17" y="14" width="17" height="12" rx="2"/><path fill="#d77609" stroke="none" d="M25 31q-13 17 0 17t0-17"/>`, 'fill="none" stroke="#d77609" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'),
-  service: n(`<path fill="#2174db" fill-opacity=".16" d="M29 29A16 16 0 0 1 48 8L37 19l2 7 7 2 10-11a16 16 0 0 1-19 20L20 55a7.8 7.8 0 0 1-11-11Z"/><path d="m15 49 2-2m5-6 10-10" stroke-width="4"/>`, 'fill="none" stroke="#2174db" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'),
+  service: n(`<path fill="#2174db" fill-opacity=".16" d="M29 29A16 16 0 0 1 48 8L37 19l2 7 7 2 10-11a16 16 0 0 1-19 20L20 55a7.8 7.8 0 0 1-11-11Z"/><path d="m16.4 47.8 1.5-1.3M20.5 44.2l8.2-7.3" stroke-width="4"/>`, 'fill="none" stroke="#2174db" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'),
   expense: n(`<path fill="#9C5733" d="M6 29V23Q6 17 13 17H49Q53 17 53 21V32Z"/>
 <g transform="rotate(-20 31 20)" stroke="#08794B">
 <rect x="13" y="10" width="37" height="23" rx="2" fill="#95E6AD"/>
@@ -37,7 +37,7 @@ export const icons = {
 
 export const iconsDark = {
   fuel: n(`<path fill="#ffb447" fill-opacity=".16" d="M11 55V13q0-6 6-6h17q6 0 6 6v42Z"/><path d="M7 56h37M40 27q7 0 7 7v8a5 5 0 0 0 10 0V22l-9-10"/><path fill="#ffb447" stroke="none" d="M49 15v7q0 5 8 5v-5Z"/><rect fill="#17253a" x="17" y="14" width="17" height="12" rx="2"/><path fill="#ffb447" stroke="none" d="M25 31q-13 17 0 17t0-17"/>`, 'fill="none" stroke="#ffb447" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'),
-  service: n(`<path fill="#6ab5ff" fill-opacity=".16" d="M29 29A16 16 0 0 1 48 8L37 19l2 7 7 2 10-11a16 16 0 0 1-19 20L20 55a7.8 7.8 0 0 1-11-11Z"/><path d="m15 49 2-2m5-6 10-10" stroke-width="4"/>`, 'fill="none" stroke="#6ab5ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'),
+  service: n(`<path fill="#6ab5ff" fill-opacity=".16" d="M29 29A16 16 0 0 1 48 8L37 19l2 7 7 2 10-11a16 16 0 0 1-19 20L20 55a7.8 7.8 0 0 1-11-11Z"/><path d="m16.4 47.8 1.5-1.3M20.5 44.2l8.2-7.3" stroke-width="4"/>`, 'fill="none" stroke="#6ab5ff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'),
   expense: n(`<path fill="#462C24" d="M6 29V23Q6 17 13 17H49Q53 17 53 21V32Z"/>
 <g transform="rotate(-20 31 20)" stroke="#55DE9A">
 <rect x="13" y="10" width="37" height="23" rx="2" fill="#17573F"/>
